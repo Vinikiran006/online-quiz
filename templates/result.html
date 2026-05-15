@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Result — Online Quiz System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0d0d0d;
+      color: #f0f0f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .score-hero {
+      text-align: center;
+      padding: 60px 40px;
+      background: #111;
+      border: 1px solid #1e1e1e;
+      border-radius: 24px;
+      margin-bottom: 28px;
+    }
+
+    .emoji { font-size: 52px; margin-bottom: 20px; }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #fff 40%, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { color: #666; font-size: 15px; margin-bottom: 36px; }
+
+    .score-circle {
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      background: conic-gradient(#6366f1 {{ percentage }}%, #1e1e1e {{ percentage }}%);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+
+    .score-inner {
+      width: 100px; height: 100px;
+      background: #111;
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    .score-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: #818cf8;
+    }
+
+    .score-label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+
+    .stat-row {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .stat-pill {
+      padding: 10px 22px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .correct-pill { background: rgba(34,197,94,0.1); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+    .wrong-pill { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+
+    .answers-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #ccc;
+    }
+
+    .answer-card {
+      background: #111;
+      border: 1px solid #1e1e1e;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+    }
+
+    .answer-card.correct { border-left: 3px solid #22c55e; }
+    .answer-card.wrong { border-left: 3px solid #ef4444; }
+
+    .answer-q {
+      font-size: 14px;
+      font-weight: 500;
+      color: #ccc;
+      margin-bottom: 10px;
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .answer-tag {
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    .your-tag-correct { background: rgba(34,197,94,0.1); color: #4ade80; }
+    .your-tag-wrong { background: rgba(239,68,68,0.1); color: #f87171; }
+    .correct-tag { background: rgba(34,197,94,0.06); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 32px;
+    }
+
+    .btn {
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary:hover { background: #4f46e5; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(99,102,241,0.4); }
+    .btn-ghost { background: transparent; color: #555; border: 1px solid #222; }
+    .btn-ghost:hover { border-color: #444; color: #888; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="wrapper">
+    <div class="score-hero">
+      <div class="emoji">
+        {% if percentage >= 80 %}🎉{% elif percentage >= 60 %}👍{% else %}📚{% endif %}
+      </div>
+      <h1>
+        {% if percentage >= 80 %}Excellent!{% elif percentage >= 60 %}Good Job!{% else %}Keep Practicing!{% endif %}
+      </h1>
+      <p class="subtitle">You completed the quiz. Here are your results.</p>
+
+      <div class="score-circle">
+        <div class="score-inner">
+          <span class="score-num">{{ percentage }}%</span>
+          <span class="score-label">Score</span>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-pill correct-pill">✓ {{ score }} Correct</div>
+        <div class="stat-pill wrong-pill">✗ {{ total - score }} Wrong</div>
+      </div>
+    </div>
+
+    <div class="answers-section">
+      <h2>Answer Review</h2>
+      {% for r in results %}
+      <div class="answer-card {{ 'correct' if r.correct else 'wrong' }}">
+        <div class="answer-q">Q{{ loop.index }}. {{ r.question }}</div>
+        <div class="answer-row">
+          <span class="answer-tag {{ 'your-tag-correct' if r.correct else 'your-tag-wrong' }}">
+            Your answer: {{ r.user_answer }}
+          </span>
+          {% if not r.correct %}
+          <span class="answer-tag correct-tag">✓ {{ r.correct_answer }}</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="actions">
+      <a href="/quiz" class="btn btn-primary">Try Again</a>
+      <a href="/" class="btn btn-ghost">Home</a>
+    </div>
+  </div>
+</body>
+</html>

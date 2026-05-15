@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz — Online Quiz System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0d0d0d;
+      color: #f0f0f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #818cf8;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .progress-bar {
+      width: 120px;
+      height: 4px;
+      background: #1e1e1e;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #6366f1;
+      border-radius: 100px;
+      transition: width 0.4s ease;
+    }
+
+    .question-card {
+      background: #111;
+      border: 1px solid #1e1e1e;
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card:hover { border-color: #2a2a2a; }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #6366f1;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+    }
+
+    .q-number::before {
+      content: '';
+      display: inline-block;
+      width: 6px; height: 6px;
+      background: #6366f1;
+      border-radius: 50%;
+    }
+
+    .question-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 28px;
+      color: #eee;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border: 1px solid #222;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #aaa;
+      font-size: 15px;
+    }
+
+    .option-label:hover {
+      border-color: #6366f1;
+      background: rgba(99,102,241,0.06);
+      color: #fff;
+    }
+
+    .option-label input[type="radio"] { display: none; }
+
+    .option-label input[type="radio"]:checked + .radio-circle {
+      background: #6366f1;
+      border-color: #6366f1;
+    }
+
+    .option-label:has(input:checked) {
+      border-color: #6366f1;
+      background: rgba(99,102,241,0.1);
+      color: #fff;
+    }
+
+    .radio-circle {
+      width: 18px; height: 18px;
+      border: 2px solid #333;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .radio-circle::after {
+      content: '';
+      width: 7px; height: 7px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .option-label input[type="radio"]:checked ~ .radio-circle::after { opacity: 1; }
+
+    .submit-section {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 32px;
+    }
+
+    button[type="submit"] {
+      background: #6366f1;
+      color: white;
+      border: none;
+      padding: 16px 44px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button[type="submit"]:hover {
+      background: #4f46e5;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(99,102,241,0.4);
+    }
+
+    .note {
+      text-align: center;
+      color: #444;
+      font-size: 13px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="wrapper">
+    <header>
+      <div class="logo">QuizSys</div>
+      <div class="progress-wrap">
+        <span>{{ total }} Questions</span>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 0%" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <form action="/submit" method="POST" id="quizForm">
+      {% for q in questions %}
+      <div class="question-card">
+        <div class="q-number">Question {{ loop.index }} of {{ total }}</div>
+        <div class="question-text">{{ q.question }}</div>
+        <div class="options">
+          {% for opt in q.options %}
+          <label class="option-label">
+            <input type="radio" name="q{{ q.id }}" value="{{ opt }}" onchange="updateProgress()"/>
+            <div class="radio-circle"></div>
+            {{ opt }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="submit-section">
+        <button type="submit">Submit Quiz →</button>
+      </div>
+      <p class="note">Make sure to answer all questions before submitting.</p>
+    </form>
+  </div>
+
+  <script>
+    function updateProgress() {
+      const total = {{ total }};
+      const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+      document.getElementById('progressFill').style.width = (answered / total * 100) + '%';
+    }
+  </script>
+</body>
+</html>
